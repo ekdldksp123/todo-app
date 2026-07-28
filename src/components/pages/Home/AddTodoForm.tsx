@@ -48,7 +48,7 @@ const AddTodoForm: FC<AddTodoFormProps> = ({ refetch }) => {
           '데이터를 추가하는데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
         action: {
           label: '확인',
-          onClick: () => console.log('Confirm'),
+          onClick: () => {},
         },
       })
     },
@@ -64,7 +64,6 @@ const AddTodoForm: FC<AddTodoFormProps> = ({ refetch }) => {
 
   const onSubmit = useCallback(
     (values: z.infer<typeof formSchema>) => {
-      console.log({ values })
       const { text, deadline } = values
 
       mutate({

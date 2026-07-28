@@ -39,7 +39,7 @@ const Home: FC = () => {
         '데이터를 불러오는 데 문제가 발생했습니다. 잠시후 다시 접속해주세요.',
       action: {
         label: '확인',
-        onClick: () => console.log('Confirm'),
+        onClick: () => {},
       },
     })
   }
