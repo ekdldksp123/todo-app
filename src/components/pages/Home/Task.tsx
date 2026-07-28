@@ -8,7 +8,6 @@ import {
   useState,
 } from 'react'
 import { ToDo } from '../../../types'
-import { v4 as uuidv4 } from 'uuid'
 import { formatDate } from '../../../libs/utils'
 import { Button, Checkbox, Dialog, DialogContent } from '../../ui'
 import {
@@ -59,10 +58,7 @@ const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
   }, [mutate, task])
 
   return (
-    <div
-      id={uuidv4()}
-      className="flex items-center w-full p-4 bg-white shadow-md rounded-xl"
-    >
+    <div className="flex items-center w-full p-4 bg-white shadow-md rounded-xl">
       <div className="flex items-center space-x-2">
         <Checkbox
           id={taskId}
