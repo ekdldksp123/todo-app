@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { FC, useEffect, useMemo } from 'react'
 import { AddTodoForm, TaskList } from '../../components/pages/Home'
-import { isWithinThreeDays } from '../../libs/utils'
+import { classifyTodo } from '../../libs/todoStatus'
 import { SearchTodoForm } from '../../components/pages/Home/SearchTodoForm'
 import { toast } from 'sonner'
 import { useTodoSearch } from '../../hooks'
+import { ToDo, TodoStatus } from '../../types'
 
 const Home: FC = () => {
   const { filterTodos } = useTodoSearch()
@@ -15,22 +16,13 @@ const Home: FC = () => {
   })
 
   const { todo, imminent, done } = useMemo(() => {
-    const todo = []
-    const imminent = []
-    const done = []
-    if (data?.length) {
-      for (const task of data) {
-        if (task.done) {
-          done.push(task)
-        } else if (isWithinThreeDays(task.deadline)) {
-          imminent.push(task)
-        } else {
-          todo.push(task)
-        }
-      }
+    const buckets: Record<TodoStatus, ToDo[]> = {
+      todo: [],
+      imminent: [],
+      done: [],
     }
-
-    return { todo, imminent, done }
+    data?.forEach((task) => buckets[classifyTodo(task)].push(task))
+    return buckets
   }, [data])
 
   useEffect(() => {

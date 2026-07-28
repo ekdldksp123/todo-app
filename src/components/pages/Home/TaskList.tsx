@@ -26,6 +26,7 @@ import {
 import { deleteTodo } from '../../../api'
 import { usePagination } from '../../../hooks'
 import { cn } from '../../../libs/utils'
+import { TODO_STATUS_META } from '../../../libs/todoStatus'
 import { toast } from 'sonner'
 
 interface TaskListProps {
@@ -53,14 +54,8 @@ const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
   })
 
   const { title, background } = useMemo(() => {
-    switch (type) {
-      case 'todo':
-        return { title: 'Todo', background: 'bg-[#ff4747]' }
-      case 'imminent':
-        return { title: '3 days left', background: 'bg-[#00bcb4]' }
-      case 'done':
-        return { title: 'Complete', background: 'bg-[#c4e86b]' }
-    }
+    const { label, background } = TODO_STATUS_META[type]
+    return { title: label, background }
   }, [type])
 
   const { mutate } = useMutation({
