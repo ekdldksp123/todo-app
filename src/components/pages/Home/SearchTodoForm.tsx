@@ -21,6 +21,10 @@ import {
 
 import { ToDo, TodoStatusSchema } from '../../../types'
 import {
+  getSearchFilter,
+  setSearchFilter,
+} from '../../../libs/searchFilterStorage'
+import {
   QueryObserverResult,
   RefetchOptions,
   RefetchQueryFilters,
@@ -39,15 +43,8 @@ interface SearchTodoFormProps {
 }
 
 export const SearchTodoForm: FC<SearchTodoFormProps> = ({ refetch }) => {
-  // const [_, setSearchParams] = useSearchParams()
-
   const initFormValues = useCallback(() => {
-    const searchInput = localStorage.getItem('searchInput')
-    if (searchInput) {
-      const { keyword, status, period } = JSON.parse(searchInput)
-
-      return { keyword, status, period }
-    }
+    return getSearchFilter() ?? undefined
   }, [])
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,8 +54,7 @@ export const SearchTodoForm: FC<SearchTodoFormProps> = ({ refetch }) => {
 
   const onSubmit = useCallback(
     (values: z.infer<typeof formSchema>) => {
-      // setSearchParams(values)
-      localStorage.setItem('searchInput', JSON.stringify(values))
+      setSearchFilter(values)
       refetch()
     },
     [refetch]

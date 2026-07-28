@@ -1,28 +1,21 @@
 import { useCallback } from 'react'
 import { getAllTodos } from '../api'
 import { isWithinThreeDays, parseDate } from '../libs/utils'
+import { getSearchFilter } from '../libs/searchFilterStorage'
 
 export const useTodoSearch = () => {
-  // const [searchParams] = useSearchParams()
-
   const filterTodos = useCallback(async () => {
     const data = (await getAllTodos()) ?? []
 
-    const searchInput = localStorage.getItem('searchInput')
+    const searchFilter = getSearchFilter()
 
-    // console.log({ data, searchInput })
+    if (!data.length || !searchFilter) return data
 
-    if (!data.length || !searchInput) return data
-
-    const condition = JSON.parse(searchInput)
-
-    const keyword = condition.keyword?.toLowerCase() ?? null
-    const periodTime = condition.period
-      ? parseDate(condition.period).getTime()
+    const keyword = searchFilter.keyword?.toLowerCase() ?? null
+    const periodTime = searchFilter.period
+      ? parseDate(searchFilter.period).getTime()
       : null
-    const status = condition.status ?? null
-
-    // console.log({ keyword, periodTime, status })
+    const status = searchFilter.status ?? null
 
     return data.filter(({ text, deadline, done }) => {
       // 키워드 필터링 (대소문자 무시)
