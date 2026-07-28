@@ -15,12 +15,7 @@ import {
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateTodo } from '../../../api'
 import { ToDo } from '../../../types'
 import { formatDate } from '../../../libs/utils'
@@ -34,22 +29,17 @@ const formSchema = z.object({
 
 interface UpdateTodoFormProps {
   todo: ToDo
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
   setIsOpen: Dispatch<SetStateAction<boolean>>
 }
 
-const UpdateTodoForm: FC<UpdateTodoFormProps> = ({
-  todo,
-  refetch,
-  setIsOpen,
-}) => {
+const UpdateTodoForm: FC<UpdateTodoFormProps> = ({ todo, setIsOpen }) => {
+  const queryClient = useQueryClient()
+
   const { mutate } = useMutation({
     mutationKey: ['updateTodo'],
     mutationFn: updateTodo,
     onSuccess: async () => {
-      refetch()
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
       setIsOpen(false)
     },
     onError: () =>

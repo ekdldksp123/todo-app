@@ -10,7 +10,7 @@ import { ToDo, TodoStatus } from '../../types'
 const Home: FC = () => {
   const { filterTodos } = useTodoSearch()
 
-  const { data, isError, refetch } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ['getTodos'],
     queryFn: filterTodos,
   })
@@ -36,16 +36,16 @@ const Home: FC = () => {
   return (
     <main className="w-full h-full flex flex-col gap-4">
       <header className="grow align-middle">
-        <SearchTodoForm refetch={refetch} />
+        <SearchTodoForm />
       </header>
       <section className="flex flex-col gap-4 bg-muted rounded-2xl w-[100%] h-[100%] p-4">
-        <AddTodoForm refetch={refetch} />
+        <AddTodoForm />
         <div className="grid grid-cols-3 gap-2">
           {data ? (
             <>
-              <TaskList type="todo" tasks={todo} refetch={refetch} />
-              <TaskList type="imminent" tasks={imminent} refetch={refetch} />
-              <TaskList type="done" tasks={done} refetch={refetch} />
+              <TaskList type="todo" tasks={todo} />
+              <TaskList type="imminent" tasks={imminent} />
+              <TaskList type="done" tasks={done} />
             </>
           ) : null}
         </div>

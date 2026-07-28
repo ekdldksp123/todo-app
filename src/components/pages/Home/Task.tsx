@@ -10,12 +10,7 @@ import {
 import { ToDo } from '../../../types'
 import { formatDate } from '../../../libs/utils'
 import { Button, Checkbox, Dialog, DialogContent } from '../../ui'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import UpdateTodoForm from './UpdateTodoForm'
 import { updateTodo } from '../../../api'
 import { showErrorToast } from '../../../libs/showErrorToast'
@@ -23,22 +18,20 @@ import { showErrorToast } from '../../../libs/showErrorToast'
 interface TaskProps {
   task: ToDo
   setSelectedTaskIds: Dispatch<SetStateAction<number[]>>
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
 }
 
-const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
+const Task: FC<TaskProps> = ({ task, setSelectedTaskIds }) => {
   const { id, text, deadline } = task
   const taskId = useMemo(() => id.toString(), [id])
 
+  const queryClient = useQueryClient()
   const [isOpen, setIsOpen] = useState<boolean>(false)
 
   const { mutate } = useMutation({
     mutationKey: ['updateTodo'],
     mutationFn: updateTodo,
     onSuccess: async () => {
-      refetch()
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
       setIsOpen(false)
     },
     onError: () =>
@@ -98,7 +91,7 @@ const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
       </div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="p-0 min-w-3xl">
-          <UpdateTodoForm todo={task} refetch={refetch} setIsOpen={setIsOpen} />
+          <UpdateTodoForm todo={task} setIsOpen={setIsOpen} />
         </DialogContent>
       </Dialog>
     </div>

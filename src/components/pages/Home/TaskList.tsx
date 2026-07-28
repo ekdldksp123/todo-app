@@ -17,12 +17,7 @@ import {
   Pagination,
 } from '../../ui'
 import Task from './Task'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteTodo } from '../../../api'
 import { usePagination } from '../../../hooks'
 import { cn } from '../../../libs/utils'
@@ -32,11 +27,9 @@ import { showErrorToast } from '../../../libs/showErrorToast'
 interface TaskListProps {
   type: TodoStatus
   tasks: ToDo[]
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
 }
-const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
+const TaskList: FC<TaskListProps> = ({ type, tasks }) => {
+  const queryClient = useQueryClient()
   const [selectedTaskIds, setSelectedTaskIds] = useState<number[]>([])
 
   const {
@@ -66,7 +59,7 @@ const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
     },
     onSuccess: async () => {
       setSelectedTaskIds([])
-      refetch()
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
     },
     onError: () =>
       showErrorToast(
@@ -113,7 +106,6 @@ const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
             <Task
               key={task.id}
               task={task}
-              refetch={refetch}
               setSelectedTaskIds={setSelectedTaskIds}
             />
           ))}
