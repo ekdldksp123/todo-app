@@ -56,8 +56,7 @@ const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
 
   const handleCompleteTodo = useCallback(() => {
     mutate({ ...task, done: true })
-    refetch()
-  }, [mutate, refetch, task])
+  }, [mutate, task])
 
   return (
     <div
