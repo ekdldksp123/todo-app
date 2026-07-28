@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { FC, useMemo } from 'react'
+import { FC, useEffect, useMemo } from 'react'
 import { AddTodoForm, TaskList } from '../../components/pages/Home'
 import { isWithinThreeDays } from '../../libs/utils'
 import { SearchTodoForm } from '../../components/pages/Home/SearchTodoForm'
@@ -33,16 +33,18 @@ const Home: FC = () => {
     return { todo, imminent, done }
   }, [data])
 
-  if (isError) {
-    toast('오류 발생', {
-      description:
-        '데이터를 불러오는 데 문제가 발생했습니다. 잠시후 다시 접속해주세요.',
-      action: {
-        label: '확인',
-        onClick: () => {},
-      },
-    })
-  }
+  useEffect(() => {
+    if (isError) {
+      toast('오류 발생', {
+        description:
+          '데이터를 불러오는 데 문제가 발생했습니다. 잠시후 다시 접속해주세요.',
+        action: {
+          label: '확인',
+          onClick: () => {},
+        },
+      })
+    }
+  }, [isError])
 
   return (
     <main className="w-full h-full flex flex-col gap-4">
