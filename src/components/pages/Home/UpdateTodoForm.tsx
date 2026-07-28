@@ -24,7 +24,7 @@ import {
 import { updateTodo } from '../../../api'
 import { ToDo } from '../../../types'
 import { formatDate } from '../../../libs/utils'
-import { toast } from 'sonner'
+import { showErrorToast } from '../../../libs/showErrorToast'
 
 const formSchema = z.object({
   text: z.string(),
@@ -52,16 +52,10 @@ const UpdateTodoForm: FC<UpdateTodoFormProps> = ({
       refetch()
       setIsOpen(false)
     },
-    onError: () => {
-      toast('오류 발생', {
-        description:
-          '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
-        action: {
-          label: '확인',
-          onClick: () => {},
-        },
-      })
-    },
+    onError: () =>
+      showErrorToast(
+        '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.'
+      ),
   })
 
   const form = useForm<z.infer<typeof formSchema>>({

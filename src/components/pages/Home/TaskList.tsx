@@ -27,7 +27,7 @@ import { deleteTodo } from '../../../api'
 import { usePagination } from '../../../hooks'
 import { cn } from '../../../libs/utils'
 import { TODO_STATUS_META } from '../../../libs/todoStatus'
-import { toast } from 'sonner'
+import { showErrorToast } from '../../../libs/showErrorToast'
 
 interface TaskListProps {
   type: TodoStatus
@@ -68,16 +68,10 @@ const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
       setSelectedTaskIds([])
       refetch()
     },
-    onError: () => {
-      toast('오류 발생', {
-        description:
-          '데이터를 삭제하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
-        action: {
-          label: '확인',
-          onClick: () => {},
-        },
-      })
-    },
+    onError: () =>
+      showErrorToast(
+        '데이터를 삭제하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.'
+      ),
   })
 
   const onDeleteTodos = useCallback(() => {
