@@ -122,6 +122,7 @@ const TaskList: FC<TaskListProps> = ({ type, tasks, refetch }) => {
         <div className="flex flex-col gap-2 h-[25rem] overflow-y-auto">
           {paginatedData.map((task) => (
             <Task
+              key={task.id}
               task={task}
               refetch={refetch}
               setSelectedTaskIds={setSelectedTaskIds}
