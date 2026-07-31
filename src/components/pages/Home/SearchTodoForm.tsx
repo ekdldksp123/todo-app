@@ -19,12 +19,12 @@ import {
   SelectValue,
 } from '../../ui'
 
-import { ToDo, TodoStatusSchema } from '../../../types'
+import { TodoStatusSchema } from '../../../types'
 import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-} from '@tanstack/react-query'
+  getSearchFilter,
+  setSearchFilter,
+} from '../../../libs/searchFilterStorage'
+import { useQueryClient } from '@tanstack/react-query'
 
 const formSchema = z.object({
   keyword: z.string().optional(),
@@ -32,22 +32,11 @@ const formSchema = z.object({
   status: TodoStatusSchema.optional(),
 })
 
-interface SearchTodoFormProps {
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
-}
-
-export const SearchTodoForm: FC<SearchTodoFormProps> = ({ refetch }) => {
-  // const [_, setSearchParams] = useSearchParams()
+export const SearchTodoForm: FC = () => {
+  const queryClient = useQueryClient()
 
   const initFormValues = useCallback(() => {
-    const searchInput = localStorage.getItem('searchInput')
-    if (searchInput) {
-      const { keyword, status, period } = JSON.parse(searchInput)
-
-      return { keyword, status, period }
-    }
+    return getSearchFilter() ?? undefined
   }, [])
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -57,11 +46,10 @@ export const SearchTodoForm: FC<SearchTodoFormProps> = ({ refetch }) => {
 
   const onSubmit = useCallback(
     (values: z.infer<typeof formSchema>) => {
-      // setSearchParams(values)
-      localStorage.setItem('searchInput', JSON.stringify(values))
-      refetch()
+      setSearchFilter(values)
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
     },
-    [refetch]
+    [queryClient]
   )
 
   return (

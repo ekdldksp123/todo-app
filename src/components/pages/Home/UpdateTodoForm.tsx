@@ -15,16 +15,11 @@ import {
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { updateTodo } from '../../../api'
 import { ToDo } from '../../../types'
 import { formatDate } from '../../../libs/utils'
-import { toast } from 'sonner'
+import { showErrorToast } from '../../../libs/showErrorToast'
 
 const formSchema = z.object({
   text: z.string(),
@@ -34,34 +29,23 @@ const formSchema = z.object({
 
 interface UpdateTodoFormProps {
   todo: ToDo
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
   setIsOpen: Dispatch<SetStateAction<boolean>>
 }
 
-const UpdateTodoForm: FC<UpdateTodoFormProps> = ({
-  todo,
-  refetch,
-  setIsOpen,
-}) => {
+const UpdateTodoForm: FC<UpdateTodoFormProps> = ({ todo, setIsOpen }) => {
+  const queryClient = useQueryClient()
+
   const { mutate } = useMutation({
     mutationKey: ['updateTodo'],
     mutationFn: updateTodo,
     onSuccess: async () => {
-      refetch()
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
       setIsOpen(false)
     },
-    onError: () => {
-      toast('오류 발생', {
-        description:
-          '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
-        action: {
-          label: '확인',
-          onClick: () => console.log('Confirm'),
-        },
-      })
-    },
+    onError: () =>
+      showErrorToast(
+        '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.'
+      ),
   })
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -75,7 +59,6 @@ const UpdateTodoForm: FC<UpdateTodoFormProps> = ({
 
   const onSubmit = useCallback(
     (values: z.infer<typeof formSchema>) => {
-      console.log({ values })
       const { text, deadline } = values
 
       mutate({ ...todo, text, deadline: new Date(deadline).getTime() })

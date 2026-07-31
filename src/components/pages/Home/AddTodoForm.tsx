@@ -15,15 +15,9 @@ import {
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { postTodo } from '../../../api'
-import { ToDo } from '../../../types'
-import { toast } from 'sonner'
+import { showErrorToast } from '../../../libs/showErrorToast'
 
 const formSchema = z.object({
   text: z.string(),
@@ -31,27 +25,18 @@ const formSchema = z.object({
   done: z.boolean().optional(),
 })
 
-interface AddTodoFormProps {
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
-}
+const AddTodoForm: FC = () => {
+  const queryClient = useQueryClient()
 
-const AddTodoForm: FC<AddTodoFormProps> = ({ refetch }) => {
   const { mutate } = useMutation({
     mutationKey: ['addTodo'],
     mutationFn: postTodo,
-    onSuccess: async () => refetch(),
-    onError: () => {
-      toast('오류 발생', {
-        description:
-          '데이터를 추가하는데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
-        action: {
-          label: '확인',
-          onClick: () => console.log('Confirm'),
-        },
-      })
-    },
+    onSuccess: async () =>
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] }),
+    onError: () =>
+      showErrorToast(
+        '데이터를 추가하는데 문제가 발생했습니다. 잠시후 다시 시도해주세요.'
+      ),
   })
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,7 +49,6 @@ const AddTodoForm: FC<AddTodoFormProps> = ({ refetch }) => {
 
   const onSubmit = useCallback(
     (values: z.infer<typeof formSchema>) => {
-      console.log({ values })
       const { text, deadline } = values
 
       mutate({

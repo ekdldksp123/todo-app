@@ -8,62 +8,44 @@ import {
   useState,
 } from 'react'
 import { ToDo } from '../../../types'
-import { v4 as uuidv4 } from 'uuid'
 import { formatDate } from '../../../libs/utils'
 import { Button, Checkbox, Dialog, DialogContent } from '../../ui'
-import {
-  QueryObserverResult,
-  RefetchOptions,
-  RefetchQueryFilters,
-  useMutation,
-} from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import UpdateTodoForm from './UpdateTodoForm'
 import { updateTodo } from '../../../api'
-import { toast } from 'sonner'
+import { showErrorToast } from '../../../libs/showErrorToast'
 
 interface TaskProps {
   task: ToDo
   setSelectedTaskIds: Dispatch<SetStateAction<number[]>>
-  refetch: <TPageData>(
-    options?: (RefetchOptions & RefetchQueryFilters<TPageData>) | undefined
-  ) => Promise<QueryObserverResult<ToDo[] | undefined, unknown>>
 }
 
-const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
+const Task: FC<TaskProps> = ({ task, setSelectedTaskIds }) => {
   const { id, text, deadline } = task
   const taskId = useMemo(() => id.toString(), [id])
 
+  const queryClient = useQueryClient()
   const [isOpen, setIsOpen] = useState<boolean>(false)
 
   const { mutate } = useMutation({
     mutationKey: ['updateTodo'],
     mutationFn: updateTodo,
     onSuccess: async () => {
-      refetch()
+      queryClient.invalidateQueries({ queryKey: ['getTodos'] })
       setIsOpen(false)
     },
-    onError: () => {
-      toast('오류 발생', {
-        description:
-          '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.',
-        action: {
-          label: '확인',
-          onClick: () => console.log('Confirm'),
-        },
-      })
-    },
+    onError: () =>
+      showErrorToast(
+        '데이터를 수정하는 데 문제가 발생했습니다. 잠시후 다시 시도해주세요.'
+      ),
   })
 
   const handleCompleteTodo = useCallback(() => {
     mutate({ ...task, done: true })
-    refetch()
-  }, [mutate, refetch, task])
+  }, [mutate, task])
 
   return (
-    <div
-      id={uuidv4()}
-      className="flex items-center w-full p-4 bg-white shadow-md rounded-xl"
-    >
+    <div className="flex items-center w-full p-4 bg-white shadow-md rounded-xl">
       <div className="flex items-center space-x-2">
         <Checkbox
           id={taskId}
@@ -109,7 +91,7 @@ const Task: FC<TaskProps> = ({ task, setSelectedTaskIds, refetch }) => {
       </div>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="p-0 min-w-3xl">
-          <UpdateTodoForm todo={task} refetch={refetch} setIsOpen={setIsOpen} />
+          <UpdateTodoForm todo={task} setIsOpen={setIsOpen} />
         </DialogContent>
       </Dialog>
     </div>
